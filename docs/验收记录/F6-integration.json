@@ -1,0 +1,221 @@
+{
+  "noModelBrowserIntegration": {
+    "checks": [
+      {
+        "requirement": "F1、R1、R2、R3 资料库",
+        "observed": "页面数据来自真实接口，显示 3 份资料",
+        "status": "passed"
+      },
+      {
+        "requirement": "F2 查看详情和分页",
+        "observed": "目录中的页数来自后端，第 1 页可继续翻到第 2 页",
+        "status": "passed"
+      },
+      {
+        "requirement": "F6 边界处理，空输入和非法输入",
+        "observed": "两类输入都在页面提示，产生 0 次检索请求",
+        "status": "passed"
+      },
+      {
+        "requirement": "F6 边界处理，网络失败恢复",
+        "observed": "注入断网后显示错误，输入保留，可继续提交",
+        "status": "passed"
+      },
+      {
+        "requirement": "F6 边界处理，重复提交",
+        "observed": "在首个请求未结束时再次触发两次点击，服务端仅收到 1 次查询",
+        "status": "passed"
+      },
+      {
+        "requirement": "F3 普通检索",
+        "observed": "真实接口返回小程序网络请求排查第 2 页及含关键词的原文片段",
+        "status": "passed"
+      },
+      {
+        "requirement": "F4 模型辅助或降级",
+        "observed": "真实服务响应 fallback，返回 1 条结果",
+        "status": "passed"
+      },
+      {
+        "requirement": "F2 定位原文",
+        "observed": "选择关键词结果后读取相同资料第 2 页，页面文字与真实接口一致",
+        "status": "passed"
+      },
+      {
+        "requirement": "R4、F5 收藏增改查与重进恢复",
+        "observed": "原文页收藏、编辑备注，重进后看到相同页码和备注",
+        "status": "passed"
+      },
+      {
+        "requirement": "R4、F5 收藏删除",
+        "observed": "删除后变为空状态，实际重新渲染收藏列表",
+        "status": "passed"
+      }
+    ],
+    "requests": [
+      {
+        "method": "GET",
+        "pathname": "/api/materials",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "pathname": "/api/materials/mobile-network-md",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "pathname": "/api/materials/mobile-network-md",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "pathname": "/api/materials/mobile-network-md/pages/1",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "pathname": "/api/materials/mobile-network-md/pages/2",
+        "status": 200
+      },
+      {
+        "method": "POST",
+        "pathname": "/api/search",
+        "status": 200
+      },
+      {
+        "method": "POST",
+        "pathname": "/api/search",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "pathname": "/api/materials/mobile-network-md",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "pathname": "/api/materials/mobile-network-md/pages/2",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "pathname": "/api/materials",
+        "status": 200
+      }
+    ]
+  },
+  "liveModelBrowserIntegration": {
+    "requests": [
+      {
+        "method": "GET",
+        "pathname": "/api/materials",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "pathname": "/api/materials/mobile-network-md",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "pathname": "/api/materials/mobile-network-md",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "pathname": "/api/materials/mobile-network-md/pages/1",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "pathname": "/api/materials/mobile-network-md/pages/2",
+        "status": 200
+      },
+      {
+        "method": "POST",
+        "pathname": "/api/search",
+        "status": 200
+      },
+      {
+        "method": "POST",
+        "pathname": "/api/search",
+        "status": 200
+      },
+      {
+        "method": "POST",
+        "pathname": "/api/search",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "pathname": "/api/materials/mobile-network-md",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "pathname": "/api/materials/mobile-network-md/pages/2",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "pathname": "/api/materials",
+        "status": 200
+      }
+    ],
+    "checks": [
+      {
+        "requirement": "F1、R1、R2、R3 资料库",
+        "observed": "页面数据来自真实接口，显示 3 份资料",
+        "status": "passed"
+      },
+      {
+        "requirement": "F2 查看详情和分页",
+        "observed": "目录中的页数来自后端，第 1 页可继续翻到第 2 页",
+        "status": "passed"
+      },
+      {
+        "requirement": "F3 普通检索",
+        "observed": "真实接口返回小程序网络请求排查第 2 页及含关键词的原文片段",
+        "status": "passed"
+      },
+      {
+        "requirement": "F4 模型辅助或降级",
+        "observed": "真实服务响应 expanded，返回 3 条结果",
+        "status": "passed"
+      },
+      {
+        "requirement": "F2 定位原文",
+        "observed": "选择关键词结果后读取相同资料第 2 页，页面文字与真实接口一致",
+        "status": "passed"
+      },
+      {
+        "requirement": "R4、F5 收藏增改查与重进恢复",
+        "observed": "原文页收藏、编辑备注，重进后看到相同页码和备注",
+        "status": "passed"
+      },
+      {
+        "requirement": "R4、F5 收藏删除",
+        "observed": "删除后变为空状态，实际重新渲染收藏列表",
+        "status": "passed"
+      }
+    ]
+  },
+  "restartSmoke": {
+    "starts": 2,
+    "healthStatus": 200,
+    "materials": 3,
+    "fallbackSource": [
+      "mobile-network-md",
+      2
+    ]
+  },
+  "offlineDemo": {
+    "duration": 32.8,
+    "height": 932,
+    "sha256": "32ed51d84bd02f930080da754d502eaecd5a3bbac8e6a6b3f86eaf4c1175c3d2",
+    "fps": 30,
+    "width": 430,
+    "fullDecode": "passed"
+  }
+}
