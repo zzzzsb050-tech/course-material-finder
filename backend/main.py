@@ -9,6 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, StrictBool
 
 from catalog import build_catalog, connect, get_material, get_page, list_materials
+from model import ModelSettings, expand_query
 from search import lookup, tokens
 
 
@@ -23,6 +24,7 @@ class SearchRequest(BaseModel):
 def create_app(db_path: Path | None = None, materials_dir: Path | None = None) -> FastAPI:
     database = db_path or Path(os.getenv("COURSE_DB_PATH") or BACKEND / "runtime" / "catalog.sqlite3")
     course_materials = materials_dir or Path(os.getenv("COURSE_MATERIALS_DIR") or BACKEND / "samples")
+    model = ModelSettings.from_environment()
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -39,7 +41,7 @@ def create_app(db_path: Path | None = None, materials_dir: Path | None = None) -
 
     @app.get("/api/health")
     def health() -> dict:
-        return {"status": "ok", "modelConfigured": False}
+        return {"status": "ok", "modelConfigured": model is not None}
 
     @app.get("/api/materials")
     def materials() -> list[dict]:
@@ -64,13 +66,14 @@ def create_app(db_path: Path | None = None, materials_dir: Path | None = None) -
         query = " ".join(body.query.split())
         if not tokens(query):
             raise HTTPException(422, "请输入可检索的关键词")
-        terms = [query]
+        expanded = expand_query(model, query) if body.expand and model else []
+        mode = "keyword"
+        if body.expand:
+            mode = "expanded" if expanded else "fallback"
+        terms = [query, *expanded]
         with closing(connect(database)) as db:
             results = lookup(db, terms)
-        return {
-            "query": query, "mode": "fallback" if body.expand else "keyword",
-            "terms": terms, "results": results,
-        }
+        return {"query": query, "mode": mode, "terms": terms, "results": results}
 
     return app
 

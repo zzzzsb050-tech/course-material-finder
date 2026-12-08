@@ -1,0 +1,25 @@
+{
+  "time": "2026-12-08T09:37:34+08:00",
+  "provider": "Local Bonsai 2.5 27B (llama.cpp OpenAI-compatible HTTP API)",
+  "flow": "HTTP client -> FastAPI -> local model -> SQLite -> exact source API",
+  "query": "真机连不上后端",
+  "keyword": {
+    "mode": "keyword",
+    "count": 0
+  },
+  "expanded": {
+    "mode": "expanded",
+    "terms": [
+      "真机连不上后端",
+      "网络配置",
+      "调试"
+    ],
+    "count": 3,
+    "elapsedSeconds": 5.69
+  },
+  "verifiedSource": {
+    "materialId": "mobile-network-md",
+    "page": 2,
+    "excerptVerifiedAgainstSource": true
+  }
+}
