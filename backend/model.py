@@ -46,7 +46,7 @@ class ModelSettings:
             timeout = float(os.getenv("LLM_TIMEOUT_SECONDS", "6"))
         except ValueError:
             timeout = 6.0
-        if not math.isfinite(timeout) or not 1 <= timeout <= 60:
+        if not math.isfinite(timeout) or not 1 <= timeout <= 35:
             timeout = 6.0
         return cls(base + "/chat/completions", model, key, timeout)
 

@@ -211,11 +211,11 @@
     ]
   },
   "offlineDemo": {
-    "duration": 32.8,
-    "height": 932,
-    "sha256": "32ed51d84bd02f930080da754d502eaecd5a3bbac8e6a6b3f86eaf4c1175c3d2",
-    "fps": 30,
+    "sha256": "99f73e98234b8527ab335289c6552b6321acab004f3eae8a6d4b4cedca421850",
     "width": 430,
-    "fullDecode": "passed"
+    "fullDecode": "passed",
+    "duration": 35.4,
+    "fps": 30,
+    "height": 932
   }
 }

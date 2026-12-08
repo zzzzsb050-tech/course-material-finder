@@ -28,6 +28,7 @@ test('连续提交只发一次请求，模型模式和命中页来自响应', as
   assert.equal(wx.requests.length, 1)
   assert.equal(pending.url, 'http://test.school/api/search')
   assert.equal(pending.method, 'POST')
+  assert.equal(pending.timeout, 45000)
   assert.deepEqual(pending.data, { query, expand: true })
   success(pending, { query, mode: 'expanded', terms: ['合法域名'], results: [result] })
   await first
@@ -37,6 +38,13 @@ test('连续提交只发一次请求，模型模式和命中页来自响应', as
   assert.equal(search.data.loading, false)
   search.openResult(tap({ id: 'network', page: 2 }))
   assert.equal(wx.routes.at(-1), '/pages/source/index?id=network&page=2')
+
+  search.onExpandChange(input(false))
+  const ordinary = search.onSearch()
+  assert.equal(pending.timeout, 12000)
+  assert.deepEqual(pending.data, { query, expand: false })
+  success(pending, { query, mode: 'keyword', terms: [query], results: [result] })
+  await ordinary
 })
 
 test('请求失败释放提交状态，重试的模型降级和零结果可同时显示', async () => {

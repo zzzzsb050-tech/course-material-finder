@@ -4,14 +4,14 @@
 
 ## 启动
 
-需要 Python 3.11 或更新版本及 [uv](https://docs.astral.sh/uv/)。在仓库目录执行：
+需要 Python 3.11 或更新版本及 [uv](https://docs.astral.sh/uv/)。用下面的命令在仓库目录启动后端。
 
 ```powershell
 cd backend
 uv run --locked uvicorn main:app --host 127.0.0.1 --port 8765
 ```
 
-打开微信开发者工具，把 `miniprogram/` 作为小程序项目导入。本地演示接口为 `http://127.0.0.1:8765`，配置集中在 `miniprogram/utils/api.js`。游客 AppID 和 localhost 配置用于本地开发。真机或正式发布时，按所用 AppID 配置可访问的 HTTPS 域名。
+打开微信开发者工具，把 `miniprogram/` 作为小程序项目导入。本地演示接口为 `http://127.0.0.1:8765`，配置集中在 `miniprogram/app.js`。游客 AppID 和 localhost 配置用于本地开发。真机或正式发布时，按所用 AppID 配置可访问的 HTTPS 域名。
 
 启动时索引 `backend/samples/` 下的原创讲义。可将 `COURSE_MATERIALS_DIR` 指向另一个本地文件夹，重启后更新索引。支持 UTF-8 Markdown、TXT 和具有文字层的 PDF。Markdown 用独立一行的 `<!-- page -->` 划分位置，PDF 使用文件的物理页号。项目自带样例保留课程场景的术语和操作示例。
 
@@ -24,7 +24,7 @@ cd backend
 uv run --locked --env-file .env uvicorn main:app --host 127.0.0.1 --port 8765
 ```
 
-密钥只由后端读取。模型提供补充检索词，数据库提供实际命中和原文。没有模型配置或调用失败时，结果页仍可查看基础检索结果。
+密钥只由后端读取。模型提供补充检索词，数据库提供实际命中和原文。没有模型配置或调用失败时，结果页仍可查看基础检索结果。模型请求超时可设置为 1 至 35 秒，默认 6 秒。
 
 ## 验收演示
 
@@ -33,14 +33,14 @@ uv run --locked --env-file .env uvicorn main:app --host 127.0.0.1 --port 8765
 3. 对比「真机连不上后端」在基础与模型辅助模式下的结果。该对照使用自带样例。
 4. 收藏原文、写笔记、重进核对持久化，然后删除该收藏。
 
-后端回归和部署重启检查在 `backend/` 执行：
+后端回归和部署重启检查在 `backend/` 执行。
 
 ```powershell
 uv run --locked pytest -q
 uv run --locked python ../tooling/verify-deployment.py
 ```
 
-页面逻辑回归在仓库根目录执行，需 Node.js 20 或更新版本：
+页面逻辑回归在仓库根目录执行，需 Node.js 20 或更新版本。
 
 ```powershell
 node --test tooling/frontend-test/catalog.test.cjs tooling/frontend-test/search.test.cjs tooling/frontend-test/favorites.test.cjs

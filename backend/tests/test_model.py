@@ -98,3 +98,10 @@ def test_insecure_remote_url_is_not_used_for_an_api_key(configured, monkeypatch)
     settings = ModelSettings.from_environment()
     assert settings.endpoint == "http://127.0.0.1:8787/v1/chat/completions"
     assert settings.timeout == 20.0
+
+
+def test_provider_timeout_leaves_room_for_the_client_to_receive_fallback(configured, monkeypatch):
+    monkeypatch.setenv("LLM_TIMEOUT_SECONDS", "35")
+    assert ModelSettings.from_environment().timeout == 35
+    monkeypatch.setenv("LLM_TIMEOUT_SECONDS", "36")
+    assert ModelSettings.from_environment().timeout == 6
