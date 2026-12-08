@@ -11,6 +11,8 @@ import sqlite3
 from pypdf import PdfReader
 from pypdf.errors import PyPdfError
 
+from search import build_index
+
 
 LOGGER = logging.getLogger(__name__)
 EXTENSIONS = {".md", ".txt", ".pdf"}
@@ -103,6 +105,7 @@ def build_catalog(db_path: Path, materials_dir: Path) -> None:
                 "INSERT INTO pages VALUES (?, ?, ?)",
                 ((document.id, page, body) for page, body in enumerate(document.pages, start=1)),
             )
+        build_index(db)
 
 
 def list_materials(db_path: Path) -> list[dict]:

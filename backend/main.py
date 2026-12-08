@@ -1,16 +1,23 @@
 """FastAPI routes for the course materials mini program."""
 
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, closing
 import os
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, Field, StrictBool
 
-from catalog import build_catalog, get_material, get_page, list_materials
+from catalog import build_catalog, connect, get_material, get_page, list_materials
+from search import lookup, tokens
 
 
 BACKEND = Path(__file__).resolve().parent
+
+
+class SearchRequest(BaseModel):
+    query: str = Field(max_length=120)
+    expand: StrictBool = False
 
 
 def create_app(db_path: Path | None = None, materials_dir: Path | None = None) -> FastAPI:
@@ -51,6 +58,19 @@ def create_app(db_path: Path | None = None, materials_dir: Path | None = None) -
         if item is None:
             raise HTTPException(404, "资料或页码不存在")
         return item
+
+    @app.post("/api/search")
+    def search(body: SearchRequest) -> dict:
+        query = " ".join(body.query.split())
+        if not tokens(query):
+            raise HTTPException(422, "请输入可检索的关键词")
+        terms = [query]
+        with closing(connect(database)) as db:
+            results = lookup(db, terms)
+        return {
+            "query": query, "mode": "fallback" if body.expand else "keyword",
+            "terms": terms, "results": results,
+        }
 
     return app
 
