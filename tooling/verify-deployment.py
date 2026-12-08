@@ -26,7 +26,7 @@ def get_json(port, path, payload=None):
         return json.load(response)
 
 
-def check_start(database, log_path):
+def check_start(database):
     with socket.socket() as listener:
         listener.bind(("127.0.0.1", 0))
         port = listener.getsockname()[1]
@@ -35,40 +35,42 @@ def check_start(database, log_path):
     env["COURSE_DB_PATH"] = str(database)
     env["COURSE_MATERIALS_DIR"] = str(BACKEND / "samples")
     args = [sys.executable, "-m", "uvicorn", "main:app", "--host", "127.0.0.1", "--port", str(port)]
-    with log_path.open("w", encoding="utf-8") as log:
-        service = subprocess.Popen(
-            args, cwd=BACKEND, env=env, stdout=log, stderr=subprocess.STDOUT,
-            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
-        )
-        try:
-            for _ in range(40):
-                if service.poll() is not None:
-                    raise RuntimeError(log_path.read_text(encoding="utf-8"))
-                try:
-                    health = get_json(port, "/api/health")
-                    break
-                except (URLError, TimeoutError):
-                    time.sleep(0.25)
-            else:
-                raise RuntimeError("The backend did not become healthy.")
-
-            materials = get_json(port, "/api/materials")
-            query = get_json(port, "/api/search", {"query": "合法域名", "expand": True})
-            assert health == {"status": "ok", "modelConfigured": False}, health
-            assert len(materials) == 3, materials
-            assert query["mode"] == "fallback", query
-            target = next(item for item in query["results"] if item["materialId"] == "mobile-network-md")
-            assert target["page"] == 2, target
-            page = get_json(port, "/api/materials/mobile-network-md/pages/2")
-            assert target["excerpt"] in " ".join(page["text"].split())
-            return {"health": 200, "materials": len(materials), "mode": query["mode"], "source": [target["materialId"], target["page"]]}
-        finally:
-            service.terminate()
+    service = subprocess.Popen(
+        args, cwd=BACKEND, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+        encoding="utf-8", errors="replace", creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+    )
+    try:
+        for _ in range(40):
+            if service.poll() is not None:
+                raise RuntimeError("The verification backend exited before becoming healthy.")
             try:
-                service.wait(timeout=8)
-            except subprocess.TimeoutExpired:
-                service.kill()
-                service.wait()
+                health = get_json(port, "/api/health")
+                break
+            except (URLError, TimeoutError):
+                time.sleep(0.25)
+        else:
+            raise RuntimeError("The verification backend did not become healthy.")
+
+        materials = get_json(port, "/api/materials")
+        query = get_json(port, "/api/search", {"query": "合法域名", "expand": True})
+        assert health == {"status": "ok", "modelConfigured": False}, health
+        assert len(materials) == 3, materials
+        assert query["mode"] == "fallback", query
+        target = next(item for item in query["results"] if item["materialId"] == "mobile-network-md")
+        assert target["page"] == 2, target
+        page = get_json(port, "/api/materials/mobile-network-md/pages/2")
+        assert target["excerpt"] in " ".join(page["text"].split())
+        return {"health": 200, "materials": len(materials), "mode": query["mode"], "source": [target["materialId"], target["page"]]}
+    finally:
+        if service.poll() is None:
+            service.terminate()
+        try:
+            logs, _ = service.communicate(timeout=8)
+        except subprocess.TimeoutExpired:
+            service.kill()
+            logs, _ = service.communicate(timeout=8)
+        if sys.exc_info()[0] is not None:
+            print(logs, file=sys.stderr, end="")
 
 
 if __name__ == "__main__":
@@ -77,8 +79,8 @@ if __name__ == "__main__":
     with TemporaryDirectory(prefix="deployment-check-", dir=scratch) as directory:
         root = Path(directory)
         database = root / "catalog.sqlite3"
-        startup = check_start(database, root / "startup.log")
+        startup = check_start(database)
         assert database.is_file()
-        restart = check_start(database, root / "restart.log")
+        restart = check_start(database)
         assert startup == restart, (startup, restart)
         print(json.dumps({"startup": startup, "restart": restart}))
